@@ -238,6 +238,7 @@ export const deleteImages = async(req, res) => {
         news.images = news.images.filter(
             (img) => !removeImages.includes(img.filename)
         ); //
+        
         await news.save()
         // console.log(news);
         

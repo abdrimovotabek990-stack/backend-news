@@ -81,6 +81,10 @@ export const login = async (req, res) => {
     if (!user) {
        throw new ApiError(409, "Email yoki parol noto'g'ri");
     }
+    if ( user?.isBlocked) {
+    const reason = user.blockReason ? ` Sabab: ${user.blockReason}` : '';
+    throw new ApiError(403, `Sizning akkauntingiz bloklangan.${reason}`);
+  }
 
     const isPassword = await bcrypt.compare(password, user.password);
     if (!isPassword) {
@@ -143,7 +147,7 @@ export const refreshToken = async (req, res) => {
 
     let decoded;
     try {
-      decoded = jwt.verify(checkRefreshToken, process.env.REFRESH_TOKEN_SECRET);
+      decoded = jwt.verify(checkRefreshToken, process.env.JWT_REFRESH_SECRET);
     } catch (err) {
       res.clearCookie('accessToken', cookieOptions);
       res.clearCookie('refreshToken', cookieOptions);
